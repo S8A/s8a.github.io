@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install Node dependencies
-        run: npm install
+        run: npm ci
       - name: Build site
         uses: limjh16/jekyll-action-ts@v2
         with:

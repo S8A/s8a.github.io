@@ -48,7 +48,9 @@ markdown: kramdown
 
 # Add extra files to exclude from processing.
 exclude:
+  - Dockerfile
   - docker-compose.yml
+  - Makefile
   - postcss.config.js
   - package.json
   - package-lock.json

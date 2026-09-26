@@ -1,15 +1,19 @@
 services:
   site:
-    image: jvconseil/jekyll-docker:stable
-    command: sh -c 'npm install && jekyll serve --drafts'
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
-      - "4000:4000"
+      - "${JEKYLL_PORT:-4000}:4000"
     volumes:
       - .:/srv/jekyll
-      - ./vendor/bundle:/usr/local/bundle
+      - node_modules:/srv/jekyll/node_modules
     environment:
       - JEKYLL_ENV=development
       - JEKYLL_LOG_LEVEL=info
       - NODE_ENV=development
       - TZ=America/Caracas
       - DEBUG=0
+
+volumes:
+  node_modules:

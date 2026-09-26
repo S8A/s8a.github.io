@@ -8,11 +8,12 @@
 - The repo pins a fork of `jekyll-postcss-v2` in `Gemfile`/`Gemfile.lock` (`S8A/jekyll-postcss-v2` on branch `feature/change_hook_to_site_post_write`). Do not replace it with the upstream gem unless the user asks.
 
 ## Commands
-- Install deps with `bundle install` and `npm install`.
+- Install host deps with `make install` (`bundle install` and `npm ci`).
 - Local dev without Docker: `bundle exec jekyll serve --drafts`.
-- Local dev with Docker: `docker compose up`. The container already runs `npm install && jekyll serve --drafts`.
+- Local dev with Docker: `docker compose up --build`. The image installs locked Ruby and Node dependencies during build.
+- Docker host port defaults to `4000`; override it with `JEKYLL_PORT=4001 docker compose up --build`.
 - Production-style build: `JEKYLL_ENV=production NODE_ENV=production bundle exec jekyll build --verbose`.
-- CI deploys on pushes to `master`, using Ruby `3.3`, Node `20`, and apt packages listed in `.apt`.
+- CI deploys on pushes to `master`, using Ruby `3.3`, Node `24`, and apt packages listed in `.apt`.
 
 ## Repo Map
 - Content collections are defined in `_config.yml`: `_open_source`, `_websites`, `_desktop`, `_mathematics`, `_misc_projects`, plus `_posts` for the blog.

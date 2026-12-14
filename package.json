@@ -4,7 +4,7 @@
     "@tailwindcss/postcss": "^4.1.4",
     "@tailwindcss/typography": "^0.5.16",
     "alpinejs": "^3.14.8",
-    "cssnano": "^7.0.6",
+    "cssnano": "^10.1.1",
     "cssnano-preset-lite": "^4.0.3",
     "esbuild": "^0.28.1",
     "lucide-static": "^0.503.0",

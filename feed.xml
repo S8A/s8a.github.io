@@ -1,51 +1,98 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://s8a.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://s8a.github.io/" rel="alternate" type="text/html" /><updated>2026-12-23T11:49:01-04:00</updated><id>https://s8a.github.io/feed.xml</id><title type="html">Samuel Ochoa</title><subtitle>Samuel Ochoa, software developer and information systems engineer.</subtitle><author><name>Samuel Ochoa</name><email>samuelochoap@gmail.com</email></author><entry><title type="html">How to set up and deploy a Jekyll v4 website with Tailwind CSS and Alpine.js</title><link href="https://s8a.github.io/2025/05/11/setup-deploy-jekyll-v4-tailwindcss-alpinejs/" rel="alternate" type="text/html" title="How to set up and deploy a Jekyll v4 website with Tailwind CSS and Alpine.js" /><published>2025-05-11T00:00:00-04:00</published><updated>2025-05-11T00:00:00-04:00</updated><id>https://s8a.github.io/2025/05/11/setup-deploy-jekyll-v4-tailwindcss-alpinejs</id><content type="html" xml:base="https://s8a.github.io/2025/05/11/setup-deploy-jekyll-v4-tailwindcss-alpinejs/"><![CDATA[<p>In February, I posted an <a href="/2025/02/28/website-redesign/">overview of how I redesigned my website</a> using <a href="https://jekyllrb.com/">Jekyll</a> v4, <a href="https://tailwindcss.com/">Tailwind CSS</a> v4, and <a href="https://alpinejs.dev/">Alpine.js</a> v3. As I explained back then, I used two articles by <a href="https://mzrn.sh/">Giorgi Mezurnishvili</a> for guidance on how to use Tailwind CSS with Jekyll, but I had to do some things differently because of changes introduced in Tailwind CSS v4, so I thought of writing an updated version of Giorgi’s guides. I’ll also explain how to set up Docker Compose for local development, a GitHub Actions workflow for deployment to GitHub Pages, and how to add Alpine.js to the stack.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://s8a.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://s8a.github.io/" rel="alternate" type="text/html" /><updated>2026-12-25T09:52:55-04:00</updated><id>https://s8a.github.io/feed.xml</id><title type="html">Samuel Ochoa</title><subtitle>Samuel Ochoa, software developer and information systems engineer.</subtitle><author><name>Samuel Ochoa</name><email>samuelochoap@gmail.com</email></author><entry><title type="html">How to set up and deploy a Jekyll v4 website with Tailwind CSS and Alpine.js</title><link href="https://s8a.github.io/2026/12/25/setup-deploy-jekyll-v4-tailwindcss-alpinejs/" rel="alternate" type="text/html" title="How to set up and deploy a Jekyll v4 website with Tailwind CSS and Alpine.js" /><published>2026-12-25T00:00:00-04:00</published><updated>2026-12-25T00:00:00-04:00</updated><id>https://s8a.github.io/2026/12/25/setup-deploy-jekyll-v4-tailwindcss-alpinejs</id><content type="html" xml:base="https://s8a.github.io/2026/12/25/setup-deploy-jekyll-v4-tailwindcss-alpinejs/"><![CDATA[<p>In February 2025, I posted an <a href="/2025/02/28/website-redesign/">overview of how I redesigned my website</a> using <a href="https://jekyllrb.com/">Jekyll</a> v4, <a href="https://tailwindcss.com/">Tailwind CSS</a> v4, and <a href="https://alpinejs.dev/">Alpine.js</a> v3. As I explained back then, I used two articles by <a href="https://mzrn.sh/">Giorgi Mezurnishvili</a> for guidance on how to use Tailwind CSS with Jekyll, but I had to do some things differently because of changes introduced in Tailwind CSS v4, so I thought of writing an updated version of Giorgi’s guides. I’ll also explain how to set up Docker Compose for local development, a GitHub Actions workflow for deployment to GitHub Pages, and how to add Alpine.js to the stack.</p>
 
-<p><strong>Note:</strong> This guide was originally published in March, but I did a significant update on the section about adding Alpine.js to make it more convenient and flexible.</p>
+<p><strong>Note:</strong> This guide was originally published in March 2025, but in May 2025 I did a significant update on the section about adding Alpine.js to make it more convenient and flexible. I updated it once again on December 2026, because the Docker image used by the original local development setup was deleted. This version replaces that third-party image with a repository-owned Dockerfile based on the official Ruby image.</p>
 
 <h2 id="set-up-docker-compose-for-local-development-optional">Set up Docker Compose for local development (optional)</h2>
 
-<p>This is optional, but I highly recommend it. Instead of having to install and configure Ruby and other dependencies directly in your system, you’ll run them encapsulated and preconfigured in a Docker image, specifically, the <a href="https://github.com/JV-conseil/jekyll-docker">jvconseil/jekyll-docker</a> image.</p>
+<p>This is optional, but I highly recommend it. Instead of having to install and configure Ruby and other dependencies directly in your system, you’ll run them encapsulated in a custom Docker image based on the official Ruby image.</p>
 
 <p>The first thing you’ll need is a <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> file in your project’s root directory with the following content:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">services</span><span class="pi">:</span>
   <span class="na">site</span><span class="pi">:</span>
-    <span class="na">image</span><span class="pi">:</span> <span class="s">jvconseil/jekyll-docker:stable</span>
-    <span class="na">command</span><span class="pi">:</span> <span class="s">sh -c 'npm install &amp;&amp; jekyll serve'</span>
+    <span class="na">build</span><span class="pi">:</span>
+      <span class="na">context</span><span class="pi">:</span> <span class="s">.</span>
+      <span class="na">dockerfile</span><span class="pi">:</span> <span class="s">Dockerfile</span>
     <span class="na">ports</span><span class="pi">:</span>
-      <span class="pi">-</span> <span class="s2">"</span><span class="s">4000:4000"</span>
+      <span class="pi">-</span> <span class="s2">"</span><span class="s">${JEKYLL_PORT:-4000}:4000"</span>
     <span class="na">volumes</span><span class="pi">:</span>
       <span class="pi">-</span> <span class="s">.:/srv/jekyll</span>
-      <span class="pi">-</span> <span class="s">./vendor/bundle:/usr/local/bundle</span>
+      <span class="pi">-</span> <span class="s">node_modules:/srv/jekyll/node_modules</span>
     <span class="na">environment</span><span class="pi">:</span>
       <span class="pi">-</span> <span class="s">JEKYLL_ENV=development</span>
       <span class="pi">-</span> <span class="s">JEKYLL_LOG_LEVEL=info</span>
       <span class="pi">-</span> <span class="s">NODE_ENV=development</span>
       <span class="pi">-</span> <span class="s">TZ=America/Caracas</span>
       <span class="pi">-</span> <span class="s">DEBUG=0</span>
+
+<span class="na">volumes</span><span class="pi">:</span>
+  <span class="na">node_modules</span><span class="pi">:</span>
 </code></pre></div></div>
 
-<p>This configuration creates one service called <code class="language-plaintext highlighter-rouge">site</code>, makes it take the <code class="language-plaintext highlighter-rouge">stable</code> version of the <code class="language-plaintext highlighter-rouge">jvconseil/jekyll-docker</code> image as its base, defines a custom default command that will be executed when the service is run, exposes the internal port 4000 of the container as port 4000 in the host machine, defines container-host volume mappings for the Jekyll website directory and Bundler’s gems directory, and defines the environment variables. The custom command simply installs Node.js dependencies and then starts the Jekyll development server. The environment variables are pretty self-descriptive, but just in case, don’t forget to set <code class="language-plaintext highlighter-rouge">TZ</code> to your timezone.</p>
+<p>This configuration creates one service called <code class="language-plaintext highlighter-rouge">site</code>, builds its image from the repository’s <code class="language-plaintext highlighter-rouge">Dockerfile</code>, exposes the container’s port 4000 on host port 4000 by default, and mounts the website source. Set <code class="language-plaintext highlighter-rouge">JEKYLL_PORT</code> to use another host port, for example, <code class="language-plaintext highlighter-rouge">JEKYLL_PORT=4001 docker compose up --build</code>. The named <code class="language-plaintext highlighter-rouge">node_modules</code> volume keeps dependencies installed during the image build visible after the source directory is mounted. The Dockerfile’s entrypoint runs the locked Bundler version of Jekyll, with <code class="language-plaintext highlighter-rouge">serve --drafts --host 0.0.0.0</code> as its default command. The environment variables are pretty self-descriptive, but don’t forget to set <code class="language-plaintext highlighter-rouge">TZ</code> to your timezone.</p>
 
-<p>The other thing you’ll need is a text file named <code class="language-plaintext highlighter-rouge">.apk</code> in your project’s root directory to list additional Alpine Linux packages that will be installed when the image is built and run. Specifically, you need it to install <code class="language-plaintext highlighter-rouge">nodejs</code> and <code class="language-plaintext highlighter-rouge">npm</code> to be able to use the Node.js package manager, so the file would look like this:</p>
+<p>Create a <code class="language-plaintext highlighter-rouge">Dockerfile</code> in your project’s root directory with the following content:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nodejs
-npm
+<div class="language-dockerfile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">FROM</span><span class="s"> ruby:3.3-bookworm</span>
+
+<span class="k">ENV</span><span class="s"> BUNDLE_PATH=/usr/local/bundle \</span>
+    BUNDLE_BIN=/usr/local/bundle/bin \
+    BUNDLE_APP_CONFIG=/usr/local/bundle \
+    BUNDLE_JOBS=4 \
+    BUNDLE_RETRY=3 \
+    JEKYLL_ENV=development \
+    NODE_ENV=development
+
+<span class="k">RUN </span>apt-get update <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> apt-get <span class="nb">install</span> <span class="nt">--no-install-recommends</span> <span class="nt">-y</span> <span class="se">\
+</span>        ca-certificates <span class="se">\
+</span>        curl <span class="se">\
+</span>        git <span class="se">\
+</span>        gnupg <span class="se">\
+</span>        imagemagick <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">mkdir</span> <span class="nt">-p</span> /etc/apt/keyrings <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> curl <span class="nt">-fsSL</span> https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key <span class="se">\
+</span>        | gpg <span class="nt">--dearmor</span> <span class="nt">-o</span> /etc/apt/keyrings/nodesource.gpg <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_24.x nodistro main"</span> <span class="se">\
+</span>        <span class="o">&gt;</span> /etc/apt/sources.list.d/nodesource.list <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> apt-get update <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> apt-get <span class="nb">install</span> <span class="nt">--no-install-recommends</span> <span class="nt">-y</span> nodejs <span class="se">\
+</span>    <span class="o">&amp;&amp;</span> <span class="nb">rm</span> <span class="nt">-rf</span> /var/lib/apt/lists/<span class="k">*</span>
+
+<span class="k">WORKDIR</span><span class="s"> /srv/jekyll</span>
+
+<span class="k">COPY</span><span class="s"> Gemfile Gemfile.lock ./</span>
+<span class="k">RUN </span>bundle <span class="nb">install</span>
+
+<span class="k">COPY</span><span class="s"> package.json package-lock.json ./</span>
+<span class="k">RUN </span>npm ci
+
+<span class="k">COPY</span><span class="s"> . .</span>
+
+<span class="k">EXPOSE</span><span class="s"> 4000</span>
+
+<span class="k">ENTRYPOINT</span><span class="s"> ["bundle", "exec", "jekyll"]</span>
+<span class="k">CMD</span><span class="s"> ["serve", "--drafts", "--host", "0.0.0.0"]</span>
 </code></pre></div></div>
 
-<p>Like I said, you can add any other package you need. For example, I added <code class="language-plaintext highlighter-rouge">git</code> to be able to add Git-based gems to my <code class="language-plaintext highlighter-rouge">Gemfile</code>, and <code class="language-plaintext highlighter-rouge">imagemagick</code> to be able to use the <code class="language-plaintext highlighter-rouge">jekyll-thumbnail-img</code> plugin.</p>
+<p>The Dockerfile installs Node.js 24, Git, and ImageMagick alongside Ruby 3.3. It then installs Ruby gems with <code class="language-plaintext highlighter-rouge">bundle install</code> and Node dependencies with <code class="language-plaintext highlighter-rouge">npm ci</code>, using the committed lockfiles for reproducible builds.</p>
 
-<p>Finally, prevent the <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> file from being included in your Jekyll site by adding it to the <code class="language-plaintext highlighter-rouge">exclude</code> list in your <code class="language-plaintext highlighter-rouge">_config.yml</code>:</p>
+<p>Finally, prevent the <code class="language-plaintext highlighter-rouge">Dockerfile</code> and <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> files from being included in your Jekyll site by adding them to the <code class="language-plaintext highlighter-rouge">exclude</code> list in your <code class="language-plaintext highlighter-rouge">_config.yml</code>:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># ...</span>
 
 <span class="na">exclude</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s">Dockerfile</span>
   <span class="pi">-</span> <span class="s">docker-compose.yml</span>
+  <span class="pi">-</span> <span class="s">Makefile</span>
+  <span class="pi">-</span> <span class="s">postcss.config.js</span>
+  <span class="pi">-</span> <span class="s">package.json</span>
+  <span class="pi">-</span> <span class="s">package-lock.json</span>
 
 <span class="c1"># ...</span>
 </code></pre></div></div>
 
-<p>You should know that since Jekyll v4, the items in the <code class="language-plaintext highlighter-rouge">exclude</code> list get <em>added</em> to the default exclusion list instead of replacing it, so you don’t have to manually write the default excluded items defined <a href="https://jekyllrb.com/docs/configuration/options/">in the documentation</a>. Also, you <strong>don’t</strong> need to add <code class="language-plaintext highlighter-rouge">.apk</code> to the exclusion list because by default Jekyll also excludes files and directories with names that start with a dot.</p>
+<p>You should know that since Jekyll v4, the items in the <code class="language-plaintext highlighter-rouge">exclude</code> list get <em>added</em> to the default exclusion list instead of replacing it, so you don’t have to manually write the default excluded items defined <a href="https://jekyllrb.com/docs/configuration/options/">in the documentation</a>.</p>
 
 <h2 id="use-the-jekyll-v4-gem">Use the Jekyll v4 gem</h2>
 
@@ -65,7 +112,7 @@ npm
 <span class="c1"># ...</span>
 </code></pre></div></div>
 
-<p>If you use the Docker Compose setup explained before, you don’t have to manually run <code class="language-plaintext highlighter-rouge">bundle install</code>, because the <code class="language-plaintext highlighter-rouge">jekyll</code> command in the Docker Image is actually a script that uses Bundler to install the gems first and then actually run Jekyll. In any case, you can run <code class="language-plaintext highlighter-rouge">bundle update</code> to make sure you have the latest version of all your gems.</p>
+<p>The Dockerfile runs <code class="language-plaintext highlighter-rouge">bundle install</code> while building the image. For host-based development, run <code class="language-plaintext highlighter-rouge">bundle install</code> before starting Jekyll. In either environment, you can run <code class="language-plaintext highlighter-rouge">bundle update</code> to make sure you have the latest version of all your gems.</p>
 
 <p>I want to mention that one of the changes introduced in Jekyll v4 is that Jekyll plugins listed in the group <code class="language-plaintext highlighter-rouge">:jekyll_plugins</code> are automatically loaded by Jekyll without needing to also list them in <code class="language-plaintext highlighter-rouge">_config.yml</code>, so you can remove that redundancy.</p>
 
@@ -173,9 +220,9 @@ npm
       <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Setup Node</span>
         <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/setup-node@v2</span>
         <span class="na">with</span><span class="pi">:</span>
-          <span class="na">node-version</span><span class="pi">:</span> <span class="s1">'</span><span class="s">20'</span>
+          <span class="na">node-version</span><span class="pi">:</span> <span class="s1">'</span><span class="s">24'</span>
       <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Install Node dependencies</span>
-        <span class="na">run</span><span class="pi">:</span> <span class="s">npm install</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="s">npm ci</span>
       <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Build site</span>
         <span class="na">uses</span><span class="pi">:</span> <span class="s">limjh16/jekyll-action-ts@v2</span>
         <span class="na">with</span><span class="pi">:</span>
@@ -195,14 +242,17 @@ npm
   <li>Set the name of the workflow.</li>
   <li>Set the workflow to be activated whenever there is a push to the <code class="language-plaintext highlighter-rouge">master</code> branch. Change that to <code class="language-plaintext highlighter-rouge">main</code> if that’s your repository’s main branch, of course.</li>
   <li>Set the environment variables appropriately. Don’t forget to change <code class="language-plaintext highlighter-rouge">TZ</code> to your timezone.</li>
-  <li>Define one job named <code class="language-plaintext highlighter-rouge">github-pages</code> that runs on the latest version of Ubuntu and executes the following steps:</li>
-  <li>Check out the repository so that the workflow can access it.</li>
-  <li>Set up Ruby version 3.3 (update that in the future appropriately), enabling Bundler’s cache.</li>
-  <li>Install the apt dependencies specified in the <code class="language-plaintext highlighter-rouge">.apt</code> file.</li>
-  <li>Set up Node.js version 20 (update that in the future appropriately).</li>
-  <li>Install Node.js dependencies with <code class="language-plaintext highlighter-rouge">npm install</code>. In case you didn’t know already, you’re supposed to push <code class="language-plaintext highlighter-rouge">package.json</code> and <code class="language-plaintext highlighter-rouge">package-lock.json</code> to GitHub.</li>
-  <li>Build the website with Jekyll, enabling verbose mode to have more informative logs.</li>
-  <li>Deploy the generated static website to a branch named <code class="language-plaintext highlighter-rouge">gh-pages</code>.</li>
+  <li>Define one job named <code class="language-plaintext highlighter-rouge">github-pages</code> that runs on the latest version of Ubuntu and executes the following steps:
+    <ol>
+      <li>Check out the repository so that the workflow can access it.</li>
+      <li>Set up Ruby version 3.3 (update that in the future appropriately), enabling Bundler’s cache.</li>
+      <li>Install the apt dependencies specified in the <code class="language-plaintext highlighter-rouge">.apt</code> file.</li>
+      <li>Set up Node.js version 24 (update that in the future appropriately).</li>
+      <li>Install Node.js dependencies with <code class="language-plaintext highlighter-rouge">npm ci</code>. In case you didn’t know already, you’re supposed to push <code class="language-plaintext highlighter-rouge">package.json</code> and <code class="language-plaintext highlighter-rouge">package-lock.json</code> to GitHub.</li>
+      <li>Build the website with Jekyll, enabling verbose mode to have more informative logs.</li>
+      <li>Deploy the generated static website to a branch named <code class="language-plaintext highlighter-rouge">gh-pages</code>.</li>
+    </ol>
+  </li>
 </ol>
 
 <p>The second thing you need, which I briefly mentioned above, is a text file named <code class="language-plaintext highlighter-rouge">.apt</code> in your project’s root directory, where you’ll list all the Ubuntu packages you’re gonna need to install. This is <strong>not</strong> the same as the <code class="language-plaintext highlighter-rouge">.apk</code> file mentioned earlier in the article, which is for <em>Alpine Linux</em> packages and will only be used by the Docker image for local development. Also, because you’re getting Node.js in another step of the workflow, you should <strong>not</strong> include <code class="language-plaintext highlighter-rouge">nodejs</code> and <code class="language-plaintext highlighter-rouge">npm</code> in the <code class="language-plaintext highlighter-rouge">.apt</code> file, so in the simplest case the file will be empty.</p>
@@ -320,7 +370,7 @@ npm
 <p>Before that big overhaul, I made some smaller but still important changes to the website. I won’t go through everything I did in chronological order (you can check out <a href="https://github.com/S8A/s8a.github.io">my website’s GitHub repository</a> for details), but I want to mention two highlights:</p>
 
 <ol>
-  <li>I created a <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> file to run the website locally in a Docker container instead of installing and running everything directly on my system. I went through a few iterations and had to read some source code, but now I finally have a simple and solid setup using the <a href="https://github.com/JV-conseil/jekyll-docker">jvconseil/jekyll-docker</a> image.</li>
+  <li>I created a <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> file to run the website locally in a Docker container instead of installing and running everything directly on my system. I went through a few iterations and had to read some source code, but now I finally have a simple and solid setup. See <a href="/2026/12/25/setup-deploy-jekyll-v4-tailwindcss-alpinejs/">my official guide</a>.</li>
   <li>I used the <a href="https://github.com/abpaudel/jekyll-thumbnail-img">jekyll-thumbnail-img</a> plugin to generate optimally sized versions of the images on my website for all viewport sizes. I ended up <a href="https://github.com/abpaudel/jekyll-thumbnail-img/pull/7">contributing two new features to the plugin</a> that were released as v0.1.3: one to allow variables to set the image width and another to implement a cache mechanism to avoid regenerating the thumbnails on every change to the site. Thanks again to the plugin’s author, <a href="https://github.com/abpaudel">Abhishek Paudel</a>, for reviewing and merging my pull request.</li>
 </ol>
 

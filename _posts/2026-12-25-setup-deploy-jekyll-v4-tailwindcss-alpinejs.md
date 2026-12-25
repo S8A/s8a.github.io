@@ -12,7 +12,7 @@ redirect_from:
 
 In February 2025, I posted an [overview of how I redesigned my website]({% link _posts/2025-02-28-website-redesign.md %}) using [Jekyll](https://jekyllrb.com/) v4, [Tailwind CSS](https://tailwindcss.com/) v4, and [Alpine.js](https://alpinejs.dev/) v3. As I explained back then, I used two articles by [Giorgi Mezurnishvili](https://mzrn.sh/) for guidance on how to use Tailwind CSS with Jekyll, but I had to do some things differently because of changes introduced in Tailwind CSS v4, so I thought of writing an updated version of Giorgi's guides. I'll also explain how to set up Docker Compose for local development, a GitHub Actions workflow for deployment to GitHub Pages, and how to add Alpine.js to the stack.
 
-**Note:** This guide was originally published in March 2025, but in May 2025 I did a significant update on the section about adding Alpine.js to make it more convenient and flexible. I updated it once again in September 2026 because the Docker image used by the original local development setup was deleted. This version replaces that third-party image with a repository-owned Dockerfile based on the official Ruby image.
+**Note:** This guide was originally published in March 2025, but in May 2025 I did a significant update on the section about adding Alpine.js to make it more convenient and flexible. I updated it once again on December 2026, because the Docker image used by the original local development setup was deleted. This version replaces that third-party image with a repository-owned Dockerfile based on the official Ruby image.
 
 ## Set up Docker Compose for local development (optional)
 
